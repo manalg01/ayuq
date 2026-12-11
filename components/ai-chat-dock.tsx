@@ -132,6 +132,29 @@ async function extractReportText(file: File): Promise<string> {
   return text.slice(0, 20000);
 }
 
+async function translateForSpeech(text: string, lang: VoiceLang): Promise<string> {
+  if (lang === "en") return text;
+  const langName = VOICE_LANGS[lang].translateName ?? "English";
+  const body = {
+    messages: [
+      {
+        role: "user",
+        content:
+          `Translate the following text to ${langName}. Keep the meaning exact, simple, and concise. ` +
+          `Return only translated text, no extra notes:\n\n${text}`,
+      } satisfies ChatApiMessage,
+    ],
+  };
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) return text;
+  const data = (await res.json()) as { text?: string };
+  return data.text?.trim() || text;
+}
+
 export function AiChatDock() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -171,39 +194,19 @@ export function AiChatDock() {
     setVoiceSupported(Boolean(Ctor && w.speechSynthesis));
   }, []);
 
-  async function translateForSpeech(text: string, lang: VoiceLang): Promise<string> {
-    if (lang === "en") return text;
-    const langName = VOICE_LANGS[lang].translateName ?? "English";
-    const body = {
-      messages: [
-        {
-          role: "user",
-          content:
-            `Translate the following text to ${langName}. Keep the meaning exact, simple, and concise. ` +
-            `Return only translated text, no extra notes:\n\n${text}`,
-        } satisfies ChatApiMessage,
-      ],
-    };
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) return text;
-    const data = (await res.json()) as { text?: string };
-    return data.text?.trim() || text;
-  }
-
-  async function speakReply(text: string) {
-    if (!voiceEnabled || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const spoken = await translateForSpeech(text, voiceLang);
-    const utter = new SpeechSynthesisUtterance(spoken);
-    utter.rate = 0.95;
-    utter.pitch = 1;
-    utter.lang = VOICE_LANGS[voiceLang].tts;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utter);
-  }
+  const speakReply = useCallback(
+    async (text: string) => {
+      if (!voiceEnabled || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      const spoken = await translateForSpeech(text, voiceLang);
+      const utter = new SpeechSynthesisUtterance(spoken);
+      utter.rate = 0.95;
+      utter.pitch = 1;
+      utter.lang = VOICE_LANGS[voiceLang].tts;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    },
+    [voiceEnabled, voiceLang],
+  );
 
   const sendMessage = useCallback(async (overrideText?: string) => {
     const text = (overrideText ?? input).trim();
@@ -255,7 +258,7 @@ export function AiChatDock() {
         });
       });
     }
-  }, [input, sending, voiceEnabled, voiceLang]);
+  }, [input, sending, speakReply]);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();

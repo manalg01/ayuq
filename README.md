@@ -9,10 +9,6 @@ SUGARFREE is a diabetes risk support app with:
 - doctor-sharing workflow for urgent cases
 - AI chat assistant (with voice + report upload support)
 
-## Repository
-
-- GitHub: [https://github.com/mohammedtalha15/cse-inception](https://github.com/mohammedtalha15/cse-inception)
-
 ## Quick Start (Local)
 
 ### 1) Prerequisites
@@ -46,10 +42,15 @@ Optional keys:
 npm run dev
 ```
 
-This single command starts:
+This single command works on Windows, macOS, and Linux. It:
 
-- Next.js app at `http://localhost:3000`
-- FastAPI backend at `http://127.0.0.1:8000`
+- frees port `8000` if a previous API process is still holding it
+- creates `backend/venv` on first run and installs `backend/requirements.txt` (reinstalled only when that file changes)
+- trains the risk model (`backend/model.pkl` + `backend/scaler.pkl`) from `backend/data/diabetes.csv` if it is missing
+- starts the Next.js app at `http://localhost:3000`
+- starts the FastAPI backend at `http://127.0.0.1:8000`
+
+The first run takes a few minutes while the Python dependencies install.
 
 ## Experience Links (Local)
 
@@ -78,13 +79,17 @@ After `npm run dev`, open:
 - Critical alert band is triggered at risk basis `>= 40`.
 - Alerts and dashboard are patient-ID based (`P001`, `P002`, etc.).
 - If API is unreachable, the dashboard shows an API connection error and does not substitute generated readings.
-- When `model.pkl` and `scaler.pkl` are absent, the risk engine uses its deterministic score stub. This is not a trained model.
+- When `model.pkl` and `scaler.pkl` are absent, the risk engine uses its deterministic score stub (not a trained model) and the Predictor's `/predict` endpoint returns an error. `npm run dev`/`npm run dev:api` and the Render build run `backend/train.py` to create them; to retrain by hand, run `train.py` with the backend venv's Python from the `backend` folder.
 
 ## Troubleshooting
 
 - If backend is not reachable:
-  - ensure `npm run dev` is running
-  - check terminal output for FastAPI startup errors
+  - ensure `npm run dev` (or `npm run dev:api`) is running
+  - check the `api` lines in the terminal for FastAPI startup errors
+- If `npm run dev:api` says Python 3 was not found:
+  - install Python 3.10+ and make sure `py -3` (Windows) or `python3` (macOS/Linux) works in a terminal
+- If Python dependencies get into a bad state:
+  - delete `backend/venv` and run `npm run dev:api` again to rebuild it
 - If AI text is missing:
   - set `GEMINI_API_KEY` in `.env.local`
 - If dashboard/alerts look empty:
@@ -94,9 +99,11 @@ After `npm run dev`, open:
 
 - `npm run dev` - run Next.js + FastAPI together
 - `npm run dev:web` - run only frontend
-- `npm run dev:api` - run only backend
+- `npm run dev:api` - run only backend (sets up `backend/venv` if needed)
+- `npm run dev:free` - stop whatever is listening on port 8000
 - `npm run build` - production build
 - `npm run start` - run production frontend
+- `npm run lint` - run ESLint
 
 ## Persistent production deployment (Vercel + Render)
 
@@ -104,8 +111,8 @@ The Next.js frontend and FastAPI API are separate services. `render.yaml` provis
 
 ### Render backend and database
 
-1. Push this repository to GitHub and create a Render Blueprint from the repository, using its root `render.yaml`.
-2. The Blueprint creates the `ayuq-api` service and `ayuq-postgres` database. PostgreSQL is provisioned on the paid `basic-256mb` plan so the database is persistent; review current Render pricing before provisioning.
+1. Push this repository to your Git host and create a Render Blueprint from the repository, using its root `render.yaml`.
+2. The Blueprint creates the `ayuq-api` service and `ayuq-postgres` database. Its build step installs the requirements and runs `train.py` so the ML model is available. PostgreSQL is provisioned on the paid `basic-256mb` plan so the database is persistent; review current Render pricing before provisioning.
 3. Set the Render service environment variable `CORS_ORIGINS` to the Vercel site origins if browser clients will call FastAPI directly (for example, `https://ayuq.vercel.app`). The current frontend calls FastAPI through its same-origin Next.js proxy, so CORS is not used for the normal app flow.
 4. Optionally set `GEMINI_API_KEY` on Render for Gemini explanations/chat. Without it, the existing explanation fallback is used.
 5. Deploy and verify `https://<render-service>.onrender.com/health`; a ready response includes `{"ok":true,"service":"sugarfree-api","database":"ok"}`. A database failure returns HTTP 503.
@@ -125,29 +132,20 @@ Import this repository into Vercel and set the project Root Directory to the rep
 
 Apply it to Production and Preview as needed, then redeploy; the proxy reads `BACKEND_URL` at request time. Do not set `DATABASE_URL` or any PostgreSQL credential in Vercel. No `NEXT_PUBLIC_*` backend URL is required; browser requests use `/api/backend/*` on the Vercel origin.
 
-### Local run (PowerShell)
+### Running frontend and backend in separate terminals
 
-From the repository root, install dependencies:
+`npm run dev` is the simplest option. To run the two services separately instead, start FastAPI in terminal 1 from the repository root:
 
-```powershell
-npm ci
-py -3 -m venv backend\venv
-backend\venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-```
-
-Start FastAPI in terminal 1:
-
-```powershell
-Set-Location backend
-.\venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```bash
+npm run dev:api
 ```
 
 Start Next.js in terminal 2 from the repository root:
 
-```powershell
+```bash
 npm run dev:web
 ```
 
-Then open `http://localhost:3000`. With no `DATABASE_URL`, SQLite data persists in `backend/sugarfree.db`. Verify the API with `Invoke-RestMethod http://127.0.0.1:8000/health`.
+Then open `http://localhost:3000`. With no `DATABASE_URL`, SQLite data persists in `backend/sugarfree.db`. Verify the API at `http://127.0.0.1:8000/health` (in PowerShell: `Invoke-RestMethod http://127.0.0.1:8000/health`).
 
 For local PostgreSQL testing, set `DATABASE_URL` in the backend process environment before starting FastAPI. Keep that value in a backend-only environment file or secret store; do not add it to `NEXT_PUBLIC_*` variables or frontend configuration.

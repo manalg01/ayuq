@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { getSupabasePublishableKey, getSupabaseUrl } from "./env";
 
 /**
- * Refreshes the Auth session on navigation. Call from root `middleware.ts`.
+ * Refreshes the Auth session on navigation. Call from root `proxy.ts`.
  */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });

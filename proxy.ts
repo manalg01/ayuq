@@ -5,7 +5,7 @@ import { getSupabaseCredentials } from "@/lib/supabase/env-server";
 /**
  * Refreshes Supabase Auth cookies when configured. Skips all work if env is unset.
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const creds = getSupabaseCredentials();
   if (!creds) {
     return NextResponse.next();

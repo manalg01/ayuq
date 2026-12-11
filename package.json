@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev:free": "bash -c 'lsof -t -i:8000 | xargs kill -9 2>/dev/null; exit 0'",
-    "dev": "npm run dev:free && concurrently -n web,api -c cyan,magenta -k \"next dev\" \"bash backend/run-api.sh\"",
+    "dev:free": "node scripts/free-port.mjs 8000",
+    "dev": "npm run dev:free && concurrently -n web,api -c cyan,magenta -k \"next dev\" \"node scripts/run-api.mjs\"",
     "dev:web": "next dev",
-    "dev:api": "bash backend/run-api.sh",
+    "dev:api": "node scripts/run-api.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

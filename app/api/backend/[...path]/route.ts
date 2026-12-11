@@ -58,7 +58,7 @@ async function proxy(req: NextRequest, segments: string[]): Promise<NextResponse
     const msg = e instanceof Error ? e.message : String(e);
     const localTarget = /127\.0\.0\.1|localhost/i.test(base);
     const hint = localTarget
-      ? " Local: start FastAPI in another terminal: `bash backend/run-api.sh` (from repo root), leave it running, then retry."
+      ? " Local: start FastAPI in another terminal: `npm run dev:api` (from repo root), leave it running, then retry."
       : " Set BACKEND_URL to your live FastAPI HTTPS base URL (required on Vercel; cannot use localhost there).";
     return NextResponse.json(
       {
