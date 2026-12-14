@@ -8,6 +8,22 @@ Sugarfree is a diabetes risk support app for logging vitals, understanding risk 
 - **Care sharing:** prepare urgent cases to share with a doctor.
 - **AI assistant:** chat with voice input and report uploads when a Gemini API key is configured.
 
+## Tech Stack
+
+- **Web app:** Next.js, React, and TypeScript
+- **API:** FastAPI with SQLAlchemy
+- **Risk model:** Python, pandas, and scikit-learn
+- **Storage:** SQLite for local development; PostgreSQL for the Render deployment
+- **Optional AI:** Gemini for chat and explanations
+
+## Project Map
+
+- `app/` contains the web pages and API proxy routes.
+- `components/` and `lib/` contain reusable interface pieces and frontend helpers.
+- `backend/` contains the FastAPI app, risk scoring, model training, and database setup.
+- `scripts/` contains local development helpers for starting the API and preparing model data.
+- `render.yaml` defines the production API and database services.
+
 ## Quick Start (Local)
 
 ### 1) Prerequisites
