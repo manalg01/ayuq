@@ -777,7 +777,7 @@ def predict_diabetes_risk(body: MLPredictRequest):
             import google.generativeai as genai
 
             genai.configure(api_key=gemini_api_key)
-            model = genai.GenerativeModel("gemini-2.5-flash")
+            model = genai.GenerativeModel(os.environ.get("GEMINI_MODEL", "gemini-3.5-flash"))
             prompt = f"A patient has the following Pima diabetes factors [pregnancies, glucose, bp, skin, insulin, bmi, dpf, age]: {body.input}. The random forest model predicted a risk probability of {probability:.2f} ({risk_level} risk). Keep your response under 3 sentences and explain why in plain English for the patient in 2nd person."
             response = model.generate_content(prompt)
             explanation = response.text

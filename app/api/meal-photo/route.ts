@@ -53,8 +53,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "imageBase64 required" }, { status: 400 });
   }
 
-  const primary = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const fb = process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash-lite";
+  const primary = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+  const fb = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
 
   const result = await geminiGenerateMultimodal({
     apiKey: key,

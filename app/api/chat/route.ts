@@ -71,7 +71,7 @@ export async function POST(req: Request) {
     };
   }
 
-  const primaryModel = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const primaryModel = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash";
   const fallbackModel = process.env.GEMINI_FALLBACK_MODEL?.trim();
 
   const system =

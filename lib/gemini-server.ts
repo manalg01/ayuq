@@ -102,7 +102,7 @@ export async function geminiGenerateContent(options: {
   const primary = normalizeModel(options.primaryModel);
   const fb = options.fallbackModel?.trim()
     ? normalizeModel(options.fallbackModel)
-    : normalizeModel(process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash-lite");
+    : normalizeModel(process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite");
   const models = primary === fb ? [primary] : [primary, fb];
 
   const bodyObj = {
@@ -192,7 +192,7 @@ export async function geminiGenerateMultimodal(options: {
   const primary = normalizeModel(options.primaryModel);
   const fb = options.fallbackModel?.trim()
     ? normalizeModel(options.fallbackModel)
-    : normalizeModel(process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash-lite");
+    : normalizeModel(process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite");
   const models = primary === fb ? [primary] : [primary, fb];
 
   const bodyObj = {

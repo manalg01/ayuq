@@ -102,8 +102,8 @@ def generate_explanation(reading: Dict[str, Any], hybrid: int, factors: List[dic
     if not api_key:
         return fallback_explanation(reading, hybrid, factors)
 
-    primary = _norm_model(os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"))
-    fb_raw = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite").strip()
+    primary = _norm_model(os.environ.get("GEMINI_MODEL", "gemini-3.5-flash"))
+    fb_raw = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
     fallback = _norm_model(fb_raw) if fb_raw else ""
     models = [primary] if primary == fallback else [primary, fallback]
 
@@ -176,8 +176,8 @@ def generate_chat_reply(user_message: str, context: Optional[str]) -> str:
     if not api_key:
         return _chat_fallback(user_message, context)
 
-    primary = _norm_model(os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"))
-    fb_raw = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash-lite").strip()
+    primary = _norm_model(os.environ.get("GEMINI_MODEL", "gemini-3.5-flash"))
+    fb_raw = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
     fallback = _norm_model(fb_raw) if fb_raw else ""
     models = [primary] if primary == fallback else [primary, fallback]
 
