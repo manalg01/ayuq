@@ -1,13 +1,12 @@
-# SUGARFREE
+# Sugarfree
 
-SUGARFREE is a diabetes risk support app with:
+Sugarfree is a diabetes risk support app for logging vitals, understanding risk signals, and sharing urgent cases with a doctor. It combines rule-based checks with a machine-learning model and keeps the key workflows in one place:
 
-- live vitals logging
-- rule + ML hybrid risk scoring
-- critical alerts and AI triage summaries
-- explainability panels (why the score changed)
-- doctor-sharing workflow for urgent cases
-- AI chat assistant (with voice + report upload support)
+- **Vitals and history:** record readings and review the latest patient data.
+- **Risk insights:** combine rule-based and ML scores, with explanations for score changes.
+- **Alerts and guidance:** surface critical events and optional AI triage summaries.
+- **Care sharing:** prepare urgent cases to share with a doctor.
+- **AI assistant:** chat with voice input and report uploads when a Gemini API key is configured.
 
 ## Quick Start (Local)
 
@@ -51,6 +50,8 @@ This single command works on Windows, macOS, and Linux. It:
 - starts the FastAPI backend at `http://127.0.0.1:8000`
 
 The first run takes a few minutes while the Python dependencies install.
+
+To run only one side of the app, use `npm run dev:web` for Next.js or `npm run dev:api` for FastAPI. The API health check is available at `http://127.0.0.1:8000/health`.
 
 ## Experience Links (Local)
 
@@ -112,8 +113,8 @@ The Next.js frontend and FastAPI API are separate services. `render.yaml` provis
 ### Render backend and database
 
 1. Push this repository to your Git host and create a Render Blueprint from the repository, using its root `render.yaml`.
-2. The Blueprint creates the `ayuq-api` service and `ayuq-postgres` database. Its build step installs the requirements and runs `train.py` so the ML model is available. PostgreSQL is provisioned on the paid `basic-256mb` plan so the database is persistent; review current Render pricing before provisioning.
-3. Set the Render service environment variable `CORS_ORIGINS` to the Vercel site origins if browser clients will call FastAPI directly (for example, `https://ayuq.vercel.app`). The current frontend calls FastAPI through its same-origin Next.js proxy, so CORS is not used for the normal app flow.
+2. The Blueprint creates the `sugarfree-api` service and `sugarfree-postgres` database. Its build step installs the requirements and runs `train.py` so the ML model is available. PostgreSQL is provisioned on the paid `basic-256mb` plan so the database is persistent; review current Render pricing before provisioning.
+3. Set the Render service environment variable `CORS_ORIGINS` to the Vercel site origins if browser clients will call FastAPI directly (for example, `https://sugarfree.vercel.app`). The current frontend calls FastAPI through its same-origin Next.js proxy, so CORS is not used for the normal app flow.
 4. Optionally set `GEMINI_API_KEY` on Render for Gemini explanations/chat. Without it, the existing explanation fallback is used.
 5. Deploy and verify `https://<render-service>.onrender.com/health`; a ready response includes `{"ok":true,"service":"sugarfree-api","database":"ok"}`. A database failure returns HTTP 503.
 
@@ -128,7 +129,7 @@ Required backend host environment:
 
 Import this repository into Vercel and set the project Root Directory to the repository root. In **Settings → Environment Variables**, set:
 
-- `BACKEND_URL` = the FastAPI service base URL, such as `https://ayuq-api.onrender.com` (no `/health` suffix).
+- `BACKEND_URL` = the FastAPI service base URL, such as `https://sugarfree-api.onrender.com` (no `/health` suffix).
 
 Apply it to Production and Preview as needed, then redeploy; the proxy reads `BACKEND_URL` at request time. Do not set `DATABASE_URL` or any PostgreSQL credential in Vercel. No `NEXT_PUBLIC_*` backend URL is required; browser requests use `/api/backend/*` on the Vercel origin.
 
